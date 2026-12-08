@@ -4,6 +4,10 @@
 
 [Open the live CRD.PI website](https://susayold.github.io/financial-risk-analytics-portfolio/)
 
+## Credit underwriting case
+
+[HMC working-capital credit assessment](cases/hmc-working-capital/) covers a 12-month revolving facility for a Vietnamese B2B steel distributor. It includes the Excel model, credit memo and post-disbursement monitoring plan.
+
 ## Project journey
 
 | Page | Question | Live page |
