@@ -7,6 +7,10 @@ on:
     types:
       - completed
 
+concurrency:
+  group: block-f-final-release
+  cancel-in-progress: false
+
 permissions:
   actions: read
   contents: write
@@ -15,18 +19,20 @@ jobs:
   release:
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.head_branch == 'main'
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
       GH_TOKEN: ${{ github.token }}
-      RELEASE_TAG: block-f-v1.0-final
     steps:
       - name: Resolve release candidate SHA
         id: candidate
+        env:
+          CANDIDATE_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          echo "sha=${{ github.event.workflow_run.head_sha }}" >> "$GITHUB_OUTPUT"
-          echo "Release candidate: ${{ github.event.workflow_run.head_sha }}"
+          echo "sha=$CANDIDATE_SHA" >> "$GITHUB_OUTPUT"
+          echo "Release candidate: $CANDIDATE_SHA"
 
       - name: Checkout exact release candidate
         uses: actions/checkout@v4
@@ -35,21 +41,27 @@ jobs:
           fetch-depth: 0
 
       - name: Require delivered manifest
+        id: manifest
         run: |
           python - <<'PY'
           import json
+          import os
+          import re
           from pathlib import Path
           manifest = json.loads(Path('block-f/BLOCK_F_RELEASE_MANIFEST.json').read_text())
           qa = json.loads(Path('block-f/BLOCK_F_FINAL_QA.json').read_text())
           assert manifest['state'] == 'DELIVERED', manifest
-          assert manifest['release'] == 'block-f-v1.0-final', manifest
+          tag = manifest['release']
+          assert re.fullmatch(r'block-f-v[0-9]+\.[0-9]+(?:\.[0-9]+)?-final', tag), tag
           assert manifest['qa_status'] == 'PASS', manifest
           assert all(v == 'PASS' for v in manifest['gates'].values()), manifest['gates']
           assert qa['status'] == 'PASS', qa
           assert all(v == 'PASS' for v in qa['gates'].values()), qa['gates']
           assert manifest['production_authorized'] is False
           assert manifest['regulatory_compliance_claimed'] is False
-          print('Delivered manifest and persisted QA: PASS')
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              print(f'tag={tag}', file=output)
+          print(f'Delivered manifest and persisted QA: PASS for {tag}')
           PY
 
       - name: Require Block F QA success for same SHA
@@ -74,30 +86,43 @@ jobs:
           echo "Timed out waiting for Block F QA on $CANDIDATE_SHA" >&2
           exit 1
 
-      - name: Create immutable final tag and GitHub Release
+      - name: Publish or verify the final release
         env:
           CANDIDATE_SHA: ${{ steps.candidate.outputs.sha }}
+          RELEASE_TAG: ${{ steps.manifest.outputs.tag }}
         run: |
           set -euo pipefail
-          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            existing="$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json targetCommitish --jq .targetCommitish)"
-            echo "Release already exists with target: $existing"
+
+          # A published version stays anchored to its original, reachable commit.
+          tag_ref="refs/tags/$RELEASE_TAG"
+          release_id="$(gh api graphql -f query='
+            query($owner: String!, $name: String!, $tag: String!) {
+              repository(owner: $owner, name: $name) {
+                release(tagName: $tag) { id }
+              }
+            }' -f owner="${GITHUB_REPOSITORY%/*}" -f name="${GITHUB_REPOSITORY#*/}" \
+              -f tag="$RELEASE_TAG" --jq '.data.repository.release.id // empty')"
+
+          if [ -n "$release_id" ]; then
+            tag_sha="$(git rev-parse --verify "$tag_ref^{commit}")"
+            git merge-base --is-ancestor "$tag_sha" "$CANDIDATE_SHA"
+            gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+              --json isDraft,isPrerelease --jq '(.isDraft or .isPrerelease) | not' | grep -Fx true
+            echo "Verified existing $RELEASE_TAG at $tag_sha"
             exit 0
           fi
+
+          if git show-ref --verify --quiet "$tag_ref"; then
+            tag_sha="$(git rev-parse --verify "$tag_ref^{commit}")"
+            test "$tag_sha" = "$CANDIDATE_SHA"
+          fi
+
+          version="${RELEASE_TAG#block-f-}"
           gh release create "$RELEASE_TAG" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$CANDIDATE_SHA" \
-            --title "CRD.PI Block F v1.0 Final" \
-            --notes-file block-f/BLOCK_F_CLOSURE.md \
-            --verify-tag=false
-          echo "Created $RELEASE_TAG at $CANDIDATE_SHA"
+            --title "CRD.PI Block F ${version%-final} Final" \
+            --notes-file block-f/BLOCK_F_CLOSURE.md
 
-      - name: Verify release target
-        env:
-          CANDIDATE_SHA: ${{ steps.candidate.outputs.sha }}
-        run: |
-          set -euo pipefail
-          tag_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq .object.sha)"
-          echo "Tag SHA: $tag_sha"
-          test "$tag_sha" = "$CANDIDATE_SHA"
-          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json url,tagName,name,isDraft,isPrerelease,targetCommitish
+          git fetch --no-tags origin "$tag_ref"
+          test "$(git rev-parse --verify 'FETCH_HEAD^{commit}')" = "$CANDIDATE_SHA"
