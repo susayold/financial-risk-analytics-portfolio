@@ -5,6 +5,11 @@
   const buttons = panel.querySelectorAll('[data-scenario]');
   function draw() {
     panel.lang = vi ? 'vi' : 'en';
+    panel.querySelectorAll('a.project-link').forEach(link => {
+      const url = new URL(link.href);
+      url.searchParams.set('lang', panel.lang);
+      link.href = url.href;
+    });
     buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.scenario === scenario));
     const path = [12.91713,...window.capitalPaths[scenario][+slider.value]];
     const target = 11.5;
