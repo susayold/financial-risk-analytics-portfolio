@@ -3,20 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="CRD.PI is a recruiter-facing credit risk intelligence project connecting governed lending data, portfolio risk, a frozen credit-risk model, analytical loss economics and monitoring governance.">
+  <meta name="description" content="Credit risk research by Nguyễn Phạm Khôi Nguyên. Explore a capital stress simulation, mortgage backtests, score validation and credit policy controls.">
   <meta name="theme-color" content="#061a38">
   <link rel="canonical" href="https://susayold.github.io/financial-risk-analytics-portfolio/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="CRD.PI | Credit Risk Intelligence &amp; Portfolio Analytics">
-  <meta property="og:description" content="An auditable analytical framework connecting governed lending data, out-of-time credit modeling, risk economics and monitoring governance.">
+  <meta property="og:title" content="Nguyễn Phạm Khôi Nguyên | Credit Risk &amp; Basel III">
+  <meta property="og:description" content="Credit risk research by Nguyễn Phạm Khôi Nguyên. Explore a capital stress simulation, mortgage backtests, score validation and credit policy controls.">
   <meta property="og:url" content="https://susayold.github.io/financial-risk-analytics-portfolio/">
   <meta property="og:image" content="https://susayold.github.io/financial-risk-analytics-portfolio/assets/images/block-b/block-b-og.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <title>CRD.PI | Credit Risk Intelligence &amp; Portfolio Analytics</title>
+  <title>Nguyễn Phạm Khôi Nguyên | Credit Risk &amp; Basel III</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/crdpi-overview.css">
+  <link rel="stylesheet" href="assets/portfolio.css">
+  <script defer src="assets/capital-paths.js"></script>
+  <script defer src="assets/portfolio.js"></script>
 </head>
 <body>
   <svg class="icon-sprite" aria-hidden="true" focusable="false">
@@ -34,13 +37,47 @@
     <symbol id="icon-github" viewBox="0 0 24 24"><path d="M12 3.2a8.8 8.8 0 0 0-2.8 17.1c.4.1.5-.2.5-.4v-1.7c-2 .4-2.4-1-2.4-1-.3-.8-.8-1-.8-1-.7-.1.1-.1.1-.1.7.1 1 .7 1 .7.6 1 1.5.7 1.9.5.1-.4.2-.7.4-.9-1.6-.2-3.3-.8-3.3-3.6 0-.8.3-1.4.7-1.9-.1-.2-.3-.9.1-1.9 0 0 .6-.2 2 .7a6.7 6.7 0 0 1 3.6 0c1.4-.9 2-.7 2-.7.4 1 .2 1.7.1 1.9.4.5.7 1.1.7 1.9 0 2.8-1.7 3.4-3.3 3.6.3.3.5.7.5 1.4v2.1c0 .2.1.5.5.4A8.8 8.8 0 0 0 12 3.2Z"/></symbol>
   </svg>
 
-  <a class="skip-link" href="#main-content">Skip to content</a>
-  <header class="site-header">
+  <a class="skip-link" href="#studies">Skip to content</a>
+
+<div id="kn" lang="en">
+<div class="wrap">
+<nav aria-label="Portfolio"><a class="id" href="#kn"><svg width="35" height="35" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#194d42"/><path d="M8 25V9l18 16V9M8 18l9-9" stroke="#e3f5ad" stroke-width="2.6" fill="none"/></svg> Khôi Nguyên</a>
+<a class="wide" href="#studies"><span lang="en">Projects</span><span lang="vi">Dự án</span></a><a class="wide" href="#profile"><span lang="en">Experience</span><span lang="vi">Kinh nghiệm</span></a><a class="wide" href="#overview">CRD.PI</a>
+<button id="language" aria-label="English / Tiếng Việt"><span lang="en">VI</span><span lang="vi">EN</span></button><a class="social" href="https://www.linkedin.com/in/nguy%E1%BB%85n-ph%E1%BA%A1m-kh%C3%B4i-nguy%C3%AAn-67964b404/">LinkedIn ↗</a></nav>
+<div class="intro">
+<div class="bio">
+<div class="label"><span lang="en">Credit risk &amp; capital planning</span><span lang="vi">Rủi ro tín dụng &amp; kế hoạch vốn</span></div>
+<h1>Nguyễn Phạm<br>Khôi Nguyên</h1>
+<p><span lang="en">I’m a final-year FinTech student and a credit operations intern at Shinhan Bank. My independent projects explore how loan growth affects capital and when a lending model needs recalibration.</span><span lang="vi">Tôi là sinh viên năm cuối ngành FinTech, đang thực tập vận hành tín dụng tại Shinhan Bank. Tôi nghiên cứu tác động của tăng trưởng dư nợ đến vốn và cách nhận biết khi nào cần hiệu chỉnh mô hình tín dụng.</span></p>
+<div class="actions"><a class="cta" href="#studies"><span lang="en">View projects</span><span lang="vi">Xem dự án</span> ↓</a><a href="https://github.com/susayold">GitHub ↗</a></div>
+</div>
+<section class="lab" aria-label="Capital simulator">
+<div class="label"><span lang="en">Basel III · Portfolio simulation</span><span lang="vi">Basel III · Danh mục giả lập</span></div>
+<h2><span lang="en">Capital adequacy ratio</span><span lang="vi">Tỷ lệ an toàn vốn</span></h2>
+<div id="switches"><button data-scenario="base" aria-pressed="false"><span lang="en">Base</span><span lang="vi">Cơ sở</span></button><button data-scenario="adverse" aria-pressed="true"><span lang="en">Adverse</span><span lang="vi">Bất lợi</span></button><button data-scenario="severe" aria-pressed="false"><span lang="en">Severe</span><span lang="vi">Nghiêm trọng</span></button></div>
+<svg id="plot" viewBox="0 0 440 176" role="img" aria-label="CAR (%)"></svg>
+<div class="range"><label for="growth"><span lang="en">Annual loan growth</span><span lang="vi">Tăng trưởng dư nợ mỗi năm</span></label><output for="growth" id="rate">15%</output></div>
+<input id="growth" type="range" min="0" max="30" value="15">
+<div id="insight" aria-live="polite"></div>
+</section></div>
+<section id="studies"><div class="label"><span lang="en">Independent research</span><span lang="vi">Nghiên cứu độc lập</span></div><h2><span lang="en">Selected projects</span><span lang="vi">Dự án tiêu biểu</span></h2>
+<details open><summary><span><small>Python · Basel III</small><strong>Vietnam Credit RWA &amp; Capital Planning</strong></span><span class="result">11.12%<small><span lang="en">Year 2 CAR · 15% growth, adverse</span><span lang="vi">CAR năm 2 · Tăng 15%, bất lợi</span></small></span><span class="plus" aria-hidden="true"></span></summary>
+ <div class="case"><h3><span lang="en">Can the portfolio sustain 15% annual loan growth?</span><span lang="vi">Danh mục có thể tăng dư nợ 15% mỗi năm không?</span></h3><div><p><span lang="en">I applied selected credit conversion factors and LTV risk weights under Circular 14/2025/TT-NHNN to a simulated portfolio. In the adverse scenario without new capital, CAR falls from 12.48% in year one to 11.12% in year two, below the internal 11.50% target. Reducing annual growth to 11% keeps all three capital ratios within their limits.</span><span lang="vi">Tôi áp dụng một số hệ số chuyển đổi tín dụng và trọng số rủi ro theo LTV trong Thông tư 14/2025/TT-NHNN cho danh mục giả lập. Trong kịch bản bất lợi, nếu không bổ sung vốn, CAR giảm từ 12,48% năm đầu xuống 11,12% năm thứ hai, thấp hơn mục tiêu nội bộ 11,50%. Giảm tăng trưởng xuống 11% mỗi năm giúp duy trì cả ba tỷ lệ vốn trên ngưỡng.</span></p><p><span lang="en">I separately checked 40 year-end observations from VIB, Techcombank, VPBank and VietinBank for 2021–2025. The simulation is hypothetical and does not forecast any of these banks.</span><span lang="vi">Tôi đối chiếu riêng 40 quan sát cuối năm của VIB, Techcombank, VPBank và VietinBank giai đoạn 2021–2025. Mô phỏng không dự báo kết quả của các ngân hàng này.</span></p><a href="https://github.com/susayold/basel-iii">GitHub ↗</a><a href="https://github.com/susayold/basel-iii/blob/main/data/bank-disclosures.csv">CAR / RWA ↗</a></div></div></details><details ><summary><span><small>Python · Backtesting</small><strong>CreditParam</strong></span><span class="result">83.8%<small><span lang="en">Lower event-count error</span><span lang="vi">Mức giảm sai số dự báo tổng số ca</span></small></span><span class="plus" aria-hidden="true"></span></summary>
+ <div class="case"><h3><span lang="en">When should a mortgage forecast be held back?</span><span lang="vi">Khi nào nên hoãn triển khai mô hình vay mua nhà?</span></h3><div><p><span lang="en">For Q1 2020, the 12-month model predicted 867 serious delinquencies. The cohort recorded 16,197. I recommended withholding deployment.</span><span lang="vi">Với nhóm khoản vay quý I/2020, mô hình 12 tháng dự báo 867 trường hợp chậm trả nghiêm trọng, thực tế ghi nhận 16.197. Tôi đề xuất hoãn triển khai.</span></p><p><span lang="en">In a separate four-month test on 956,195 loans, intercept recalibration brought expected events from 2,818 to 1,746 against 1,538 observed. The lowest risk band still underpredicted events, so I recommended a segment review.</span><span lang="vi">Ở bài kiểm tra 4 tháng riêng biệt trên 956.195 khoản vay, hiệu chỉnh hệ số chặn giúp giảm số ca dự báo từ 2.818 xuống 1.746 so với 1.538 thực tế. Nhóm rủi ro thấp nhất vẫn dự báo thiếu nên cần đánh giá từng phân khúc.</span></p><a href="https://susayold.github.io/credit-risk-portfolio/review.html">Dashboard ↗</a></div></div></details><details ><summary><span><small>FastAPI · Docker</small><strong>Credit Model Assurance Lab</strong></span><span class="result">198/198<small><span lang="en">API scores matched</span><span lang="vi">Kết quả API trùng khớp</span></small></span><span class="plus" aria-hidden="true"></span></summary>
+ <div class="case"><h3><span lang="en">Can AUC hide a calibration error?</span><span lang="vi">AUC có thể che khuất sai lệch xác suất không?</span></h3><div><p><span lang="en">I reconstructed scores for 6,017 validation records and halved the odds in a controlled test. AUC stayed at 0.724 while the observed-to-expected event ratio rose from 1.002 to 1.677. Ranking alone would have missed the error.</span><span lang="vi">Tôi tính lại điểm trên 6.017 bản ghi và thử giảm odds còn một nửa. AUC vẫn là 0,724 trong khi tỷ lệ số ca thực tế trên dự báo tăng từ 1,002 lên 1,677. Chỉ kiểm tra thứ hạng sẽ bỏ sót sai lệch này.</span></p><p><span lang="en">I checked the containerized API against offline scores using synthetic inputs and verified rejection of six invalid requests. This test covers implementation consistency only.</span><span lang="vi">Tôi đối chiếu API trong Docker với kết quả ngoại tuyến trên dữ liệu giả lập và xác nhận API từ chối 6 yêu cầu không hợp lệ. Bài kiểm tra này chỉ xác minh tính nhất quán khi triển khai.</span></p><a href="https://github.com/susayold/credit-model-assurance-lab">GitHub ↗</a><a href="https://github.com/susayold/credit-model-assurance-lab/blob/main/parity.md">API tests ↗</a></div></div></details><details ><summary><span><small>BRD · UAT · SIT</small><strong>Credit Risk System &amp; Policy Implementation</strong></span><span class="result">88/88<small><span lang="en">Project checks passed</span><span lang="vi">Kiểm tra đạt yêu cầu</span></small></span><span class="plus" aria-hidden="true"></span></summary>
+ <div class="case"><h3><span lang="en">Which bad loans would bypass automatic approval?</span><span lang="vi">Siết ngưỡng giúp sàng lọc bao nhiêu khoản vay xấu?</span></h3><div><p><span lang="en">I compared a 25% approval cutoff with a 20% candidate on 1.292 million matured accounts. The candidate routed 64.07% of historical bad accounts away from automatic approval. The simulation covers previously granted loans only.</span><span lang="vi">Tôi so sánh ngưỡng phê duyệt 25% và 20% trên 1,292 triệu tài khoản đã đủ thời gian quan sát. Phương án 20% chuyển 64,07% tài khoản xấu ra khỏi luồng duyệt tự động. Mô phỏng chỉ bao gồm các khoản vay từng được cấp.</span></p><p><span lang="en">I documented rule priority, exceptions and rollback conditions. All 21 user acceptance cases and nine integration cases passed in the project simulation.</span><span lang="vi">Tôi lập tài liệu về thứ tự ưu tiên, ngoại lệ và điều kiện khôi phục chính sách. Cả 21 ca UAT và 9 ca SIT đều đạt trong mô phỏng.</span></p><a href="https://github.com/susayold/risk-system-rule-implementation">GitHub ↗</a><a href="https://susayold.github.io/risk-system-rule-implementation/">Policy ↗</a></div></div></details></section>
+<section id="profile"><div><div class="label"><span lang="en">Experience &amp; education</span><span lang="vi">Kinh nghiệm &amp; học vấn</span></div><h2><span lang="en">Background</span><span lang="vi">Hồ sơ</span></h2><a href="https://www.linkedin.com/in/nguy%E1%BB%85n-ph%E1%BA%A1m-kh%C3%B4i-nguy%C3%AAn-67964b404/">LinkedIn ↗</a></div>
+<div><p><b>Shinhan Bank</b><br><span lang="en">Loan Credit Operations Intern · Retail credit file review, CIC, DBR and LTV</span><span lang="vi">Thực tập vận hành tín dụng · Rà soát hồ sơ vay cá nhân, CIC, DBR và LTV</span></p>
+<p><b>CT Group</b><br><span lang="en">Financial Analysis Intern · Financing options and regulatory research</span><span lang="vi">Thực tập phân tích tài chính · Nghiên cứu nguồn vốn và quy định</span></p>
+<p><b>University of Economics and Finance</b><br>FinTech · GPA 3.78/4.00 · <span lang="en">Ranked first in the program</span><span lang="vi">Đứng đầu ngành</span></p></div></section>
+</div><a class="bridge" href="#overview"><span lang="en">Explore the full CRD.PI credit risk study</span><span lang="vi">Xem chuyên đề phân tích tín dụng CRD.PI</span> ↓</a></div>
+
+<header class="site-header">
     <nav class="nav-shell" aria-label="Primary navigation">
-      <a class="brand" href="./" aria-label="CRD.PI overview"><span>CRD</span><b>.</b><span>PI</span><small>Credit Risk Analytics<br>Portfolio Intelligence</small></a>
+      <a class="brand" href="#overview" aria-label="CRD.PI overview"><span>CRD</span><b>.</b><span>PI</span><small>Credit Risk Analytics<br>Portfolio Intelligence</small></a>
       <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
       <div class="nav-links" data-nav-panel>
-        <a class="active" aria-current="page" href="./">Overview</a><a href="portfolio-risk/">Portfolio</a><a href="model-decisioning/">Model</a><a href="loss-policy-stress/">Loss &amp; Policy</a><a href="monitoring/">Monitoring</a><a href="governance/">Governance</a><a href="architecture/">Architecture</a>
+        <a class="active" aria-current="page" href="#overview">Overview</a><a href="portfolio-risk/">Portfolio</a><a href="model-decisioning/">Model</a><a href="loss-policy-stress/">Loss &amp; Policy</a><a href="monitoring/">Monitoring</a><a href="governance/">Governance</a><a href="architecture/">Architecture</a>
       </div>
       <a class="github-link" href="https://github.com/susayold/financial-risk-analytics-portfolio" target="_blank" rel="noopener"><svg><use href="#icon-github"/></svg>GitHub <span>↗</span></a>
     </nav>
@@ -95,7 +132,7 @@
 
     <section class="footer-banner"><div class="page-width footer-banner-inner"><div><p class="eyebrow">Turning risk analytics into real opportunities.</p><h2>Intelligence. Governance. Impact.</h2><p>Analytical rigor. Practical insights. Transparent governance.</p></div><div class="footer-quote"><span>“</span><p>Responsible analytics enables a more resilient financial system.</p><i></i></div></div></section>
   </main>
-  <footer class="site-footer"><div class="page-width footer-grid"><div class="footer-brand"><a class="brand" href="./"><span>CRD</span><b>.</b><span>PI</span></a><p>Credit Risk Decisioning &amp; Portfolio Intelligence<br><small>A personal analytical portfolio project</small></p></div><div class="footer-links"><a href="https://github.com/susayold/financial-risk-analytics-portfolio" target="_blank" rel="noopener">GitHub</a><a href="mailto:nguyen28052005@gmail.com">Email</a><a href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a></div><div class="footer-meta"><p>Canonical analytical handoff:<br><b data-bind="meta.analytical_handoff"></b></p><small>Production authorization: false · Regulatory compliance: not claimed</small></div></div></footer>
+  <footer class="site-footer"><div class="page-width footer-grid"><div class="footer-brand"><a class="brand" href="#overview"><span>CRD</span><b>.</b><span>PI</span></a><p>Credit Risk Decisioning &amp; Portfolio Intelligence<br><small>A personal analytical portfolio project</small></p></div><div class="footer-links"><a href="https://github.com/susayold/financial-risk-analytics-portfolio" target="_blank" rel="noopener">GitHub</a><a href="mailto:nguyen28052005@gmail.com">Email</a><a href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a></div><div class="footer-meta"><p>Canonical analytical handoff:<br><b data-bind="meta.analytical_handoff"></b></p><small>Production authorization: false · Regulatory compliance: not claimed</small></div></div></footer>
   <script src="assets/crdpi-overview.js" defer></script>
 </body>
 </html>
