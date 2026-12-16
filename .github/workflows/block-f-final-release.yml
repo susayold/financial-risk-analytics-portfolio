@@ -99,5 +99,14 @@ jobs:
           set -euo pipefail
           tag_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq .object.sha)"
           echo "Tag SHA: $tag_sha"
-          test "$tag_sha" = "$CANDIDATE_SHA"
+          # The immutable release predates subsequent portfolio-only updates.
+          # Never move the tag or mark a changed Block F package as released.
+          published="3b440a3791381022f607a87f272399a36d112e5e"
+          test "$tag_sha" = "$published"
+          test "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" = "$published"
+          git merge-base --is-ancestor "$published" "$CANDIDATE_SHA"
+          git diff --exit-code "$published" "$CANDIDATE_SHA" -- block-f/
+          target="$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json targetCommitish --jq .targetCommitish)"
+          test "$target" = "$published"
+          echo "Verified immutable Block F package against candidate $CANDIDATE_SHA"
           gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json url,tagName,name,isDraft,isPrerelease,targetCommitish
