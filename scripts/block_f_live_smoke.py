@@ -25,7 +25,7 @@ TIMEOUT = float(os.environ.get("BLOCK_F_SMOKE_REQUEST_TIMEOUT", "8"))
 EXPECTED_STATUS = os.environ.get("BLOCK_F_EXPECTED_DELIVERY_STATUS", "").strip().upper()
 
 ROUTES = {
-    "/": "Credit Risk Intelligence & Portfolio Analytics",
+    "/": "Credit Risk & Basel III",
     "/portfolio-risk/": "Portfolio Risk Intelligence",
     "/model-decisioning/": "Risk Model & Decisioning",
     "/loss-policy-stress/": "Loss, Policy & Stress",
