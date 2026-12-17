@@ -26,21 +26,20 @@ def check(condition: bool, message: str):
 
 
 def qa_state():
+    required = (
+        "data_reconciliation", "cross_page_consistency", "claim_tests",
+        "public_private_scan", "route_tests", "responsive_qa",
+        "accessibility_qa", "visual_qa", "deployment_smoke",
+    )
+    gates = dict.fromkeys(required, "PENDING")
     if not QA_PATH.exists():
-        gates = {
-            "data_reconciliation": "PENDING",
-            "cross_page_consistency": "PENDING",
-            "claim_tests": "PENDING",
-            "public_private_scan": "PENDING",
-            "route_tests": "PENDING",
-            "responsive_qa": "PENDING",
-            "accessibility_qa": "PENDING",
-            "visual_qa": "PENDING",
-            "deployment_smoke": "PENDING",
-        }
         return "IN_PROGRESS", gates
     qa = json.loads(QA_PATH.read_text(encoding="utf-8"))
-    gates = qa["gates"]
+    reported = qa.get("gates", {})
+    if not isinstance(reported, dict):
+        raise ValueError("Block F QA gates must be an object")
+    # A missing observation is not a pass, even if the summary says PASS.
+    gates.update(reported)
     delivered = qa.get("status") == "PASS" and all(value == "PASS" for value in gates.values())
     return ("DELIVERED" if delivered else "IN_PROGRESS"), gates
 
