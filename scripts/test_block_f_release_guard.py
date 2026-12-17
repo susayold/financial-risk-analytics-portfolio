@@ -1,5 +1,5 @@
 import unittest
-from block_f_release_guard import ORIGINAL, PIN, check
+from scripts.block_f_release_guard import ORIGINAL, PIN, check
 
 
 class Releases(unittest.TestCase):
