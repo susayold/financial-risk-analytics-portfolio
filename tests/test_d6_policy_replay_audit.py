@@ -53,6 +53,33 @@ class PolicyReplayAudit(unittest.TestCase):
         self.assertIn("neither proves a default was prevented", text)
         self.assertIn("loss avoided", text)
 
+    def test_reader_exposure_caveat_matches_historical_denominators(self):
+        _, page04, _, replay = self.inputs
+        row = next(row for row in replay if row["scenario"] == "BALANCED")
+        chart_data = next(row["oot"] for row in page04["policies"] if row["scenario"] == "BALANCED")
+        routes = ("approved", "review", "declined")
+        for route in routes:
+            for measure in ("accounts", "ead"):
+                key = f"{route}_{measure}"
+                self.assertEqual(Decimal(row[key]), chart_data[key])
+        accounts = sum(Decimal(row[f"{route}_accounts"]) for route in routes)
+        ead = sum(Decimal(row[f"{route}_ead"]) for route in routes)
+        self.assertEqual(accounts, 44221)
+        self.assertEqual(ead, Decimal(row["route_ead_total"]))
+        account_share = Decimal(row["approved_accounts"]) / accounts
+        ead_share = Decimal(row["approved_ead"]) / ead
+        self.assertNotEqual(f"{account_share:.2%}", f"{ead_share:.2%}")
+
+        evidence = Path(__file__).resolve().parents[1] / "evidence" / "index.html"
+        text = evidence.read_text(encoding="utf-8")
+        caveat = next(line for line in text.splitlines() if 'id="exposure-chart-limitation"' in line)
+        self.assertIn("2017 historical simulation", caveat)
+        self.assertIn("Exposure toggle shows dollar amounts", caveat)
+        self.assertIn("bar widths and percentage labels still show shares of accounts", caveat)
+        self.assertIn(f"{account_share:.2%} by account count", caveat)
+        self.assertIn(f"{ead_share:.2%} by EAD", caveat)
+        self.assertIn('href="../block-d/D6_DECISION_POLICY/D6_OOT_POLICY_REPLAY.csv"', caveat)
+
     def test_bad_capture_drift_is_rejected(self):
         p3, p4, selection, replay = copy.deepcopy(self.inputs)
         p4["policies"][1]["oot"]["bad_capture_rate"] = Decimal("0.908")
