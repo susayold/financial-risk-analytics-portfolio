@@ -77,6 +77,8 @@ Block F did not change the model, target, 79-feature contract, Block D economics
 
 ## Reproducibility & delivery QA
 
+[Verify the original Block F release bytes](docs/BLOCK_F_RELEASE_VERIFICATION.md) without rebuilding or confusing them with updates to the current site.
+
 The delivery layer uses page-specific JSON contracts under `public/data/`, deterministic Python builders under `scripts/`, and repository tests under `tests/`.
 
 Block F delivery includes:
