@@ -8,8 +8,12 @@ the public pages.
 
 Start at the [current CRD.PI overview](https://susayold.github.io/financial-risk-analytics-portfolio/).
 Its Delivery tile opens the [current architecture page](https://susayold.github.io/financial-risk-analytics-portfolio/architecture/),
-not the historical package. Follow the separately labeled **Original Block F
-v1.0 archive** link for the tagged delivery evidence.
+not the historical package. **Original Block F v1.0 release notes** opens the
+GitHub announcement, whose live-site link still points to the current website.
+**Archived artifact index · 40 files (CSV)** opens the
+[pinned inventory](https://raw.githubusercontent.com/susayold/financial-risk-analytics-portfolio/3b440a3791381022f607a87f272399a36d112e5e/block-f/BLOCK_F_PUBLIC_ARTIFACT_INDEX.csv)
+directly. The CSV lists paths, byte lengths and SHA-256 digests; it is not a
+download of the listed files.
 
 Run from a Git clone:
 

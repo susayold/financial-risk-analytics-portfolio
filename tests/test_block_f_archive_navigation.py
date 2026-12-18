@@ -4,7 +4,8 @@ import re
 import unittest
 from pathlib import Path
 
-from scripts.block_f_release_guard import ORIGINAL
+from scripts.block_f_release_guard import ORIGINAL, PIN
+from scripts.verify_block_f_archive import INDEX
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,7 +28,17 @@ class ArchiveNavigationTest(unittest.TestCase):
 
     def test_architecture_has_pinned_archive_link_without_stale_static_state(self):
         html = (ROOT / "architecture" / "index.html").read_text(encoding="utf-8")
-        self.assertIn(f'href="{RELEASE}"', html)
+        hero = re.search(r'<div class="hero-actions">(.*?)</div>', html, flags=re.S)
+        self.assertIsNotNone(hero)
+        self.assertIn(f'href="{RELEASE}"', hero[1])
+        self.assertIn("Original Block F v1.0 release notes", hero[1])
+        index_url = (
+            "https://raw.githubusercontent.com/susayold/financial-risk-analytics-portfolio/"
+            f"{PIN}/{INDEX}"
+        )
+        self.assertIn(f'href="{index_url}">Archived artifact index · 40 files (CSV)', hero[1])
+        docs = (ROOT / "docs" / "BLOCK_F_RELEASE_VERIFICATION.md").read_text(encoding="utf-8")
+        self.assertIn(index_url, docs)
         self.assertIn("The current site may differ from the archived release.", html)
         self.assertNotIn("Block F: IN_PROGRESS", html)
         self.assertNotIn("7-page · IN_PROGRESS", html)
