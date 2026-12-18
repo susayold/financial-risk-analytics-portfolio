@@ -6,6 +6,11 @@ tag points to `3b440a3791381022f607a87f272399a36d112e5e`. Its manifest and
 artifact index certify the 40 listed historical Git files, not later edits to
 the public pages.
 
+Start at the [current CRD.PI overview](https://susayold.github.io/financial-risk-analytics-portfolio/).
+Its Delivery tile opens the [current architecture page](https://susayold.github.io/financial-risk-analytics-portfolio/architecture/),
+not the historical package. Follow the separately labeled **Original Block F
+v1.0 archive** link for the tagged delivery evidence.
+
 Run from a Git clone:
 
 ```sh
