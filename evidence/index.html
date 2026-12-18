@@ -10,6 +10,19 @@
     a {color: #084c85; text-underline-offset: 3px}
     li {margin-block: .6rem}
     .reader-note {border-inline-start: .25rem solid #084c85; background: #eaf2f8; padding: .75rem 1rem}
+    .approval-shares {border-collapse: collapse; width: 100%; table-layout: fixed; font-variant-numeric: tabular-nums}
+    .approval-shares caption {text-align: start; font-weight: 700; padding-block: .4rem}
+    .approval-shares th, .approval-shares td {text-align: start; vertical-align: top; padding: .55rem .45rem; border-block-end: 1px solid #b5cbd7; overflow-wrap: anywhere}
+    .approval-shares thead {background: #eaf2f8}
+    .approval-shares th:first-child {width: 27%}
+    .approval-shares .fraction {display: block; font-size: .875rem}
+    .approval-shares .fraction span {display: inline-block}
+    @media (max-width: 30rem) {
+      body {padding-inline: .85rem}
+      .approval-shares {font-size: .875rem}
+      .approval-shares th, .approval-shares td {padding-inline: .3rem}
+      .approval-shares .fraction {font-size: .8125rem}
+    }
   </style>
 </head>
 <body>
@@ -19,6 +32,30 @@
     <h2>D6 historical policy replay</h2>
     <p id="exposure-chart-limitation" class="reader-note"><strong>Exposure chart limitation.</strong> The Exposure toggle shows dollar amounts for the exposure-at-default (EAD) proxy, but bar widths and percentage labels still show shares of accounts. In the 2017 historical simulation, Balanced auto-approved <strong>49.02% by account count</strong> and <strong>42.79% by EAD</strong>. See the <a href="../block-d/D6_DECISION_POLICY/D6_OOT_POLICY_REPLAY.csv">2017 routing and exposure totals (CSV)</a>.</p>
     <p>Validation-2016 cutoffs were replayed unchanged on 44,221 historical out-of-time accepted/booked accounts in 2017, including 5,892 observed bad outcomes.</p>
+    <table id="d6-approval-shares" class="approval-shares">
+      <caption>Automatic approval by scenario, 2017 historical simulation</caption>
+      <thead>
+        <tr><th scope="col">Scenario</th><th scope="col">Share of accounts</th><th scope="col">Share of EAD proxy (USD)</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Growth</th>
+          <td><strong>79.97%</strong><span class="fraction"><span>35,362 /</span> <span>44,221</span></span></td>
+          <td><strong>73.61%</strong><span class="fraction"><span>$452,074,300 /</span> <span>$614,180,275</span></span></td>
+        </tr>
+        <tr>
+          <th scope="row">Balanced</th>
+          <td><strong>49.02%</strong><span class="fraction"><span>21,677 /</span> <span>44,221</span></span></td>
+          <td><strong>42.79%</strong><span class="fraction"><span>$262,801,500 /</span> <span>$614,180,275</span></span></td>
+        </tr>
+        <tr>
+          <th scope="row">Conservative</th>
+          <td><strong>11.06%</strong><span class="fraction"><span>4,889 /</span> <span>44,221</span></span></td>
+          <td><strong>10.14%</strong><span class="fraction"><span>$62,304,550 /</span> <span>$614,180,275</span></span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p>Both columns describe automatic approval only. Each denominator covers the same cohort across automatic approval, manual review and decline. The EAD column is based on the sum of the origination exposure proxy, not observed regulatory exposure.</p>
     <ul>
       <li><a href="../block-d/D6_DECISION_POLICY/D6_POLICY_SCENARIOS.csv">Frozen Validation-2016 scenario cutoffs (CSV)</a></li>
       <li><a href="../block-d/D6_DECISION_POLICY/D6_OOT_POLICY_REPLAY.csv">2017 historical routing and outcomes (CSV)</a></li>

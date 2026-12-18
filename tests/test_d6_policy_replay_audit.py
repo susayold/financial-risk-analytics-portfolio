@@ -1,9 +1,11 @@
 """Reconcile D6 aggregates and make common public-data drift visible."""
 import copy
+import re
 from decimal import Decimal
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
+from xml.etree import ElementTree
 
 from scripts.audit_d6_policy_replay import audit, read_inputs
 
@@ -79,6 +81,40 @@ class PolicyReplayAudit(unittest.TestCase):
         self.assertIn(f"{account_share:.2%} by account count", caveat)
         self.assertIn(f"{ead_share:.2%} by EAD", caveat)
         self.assertIn('href="../block-d/D6_DECISION_POLICY/D6_OOT_POLICY_REPLAY.csv"', caveat)
+
+    def test_reader_approval_table_matches_frozen_account_and_ead_aggregates(self):
+        _, _, _, replay = self.inputs
+        evidence = Path(__file__).resolve().parents[1] / "evidence" / "index.html"
+        source = evidence.read_text(encoding="utf-8")
+        match = re.search(r'<table id="d6-approval-shares"[^>]*>.*?</table>', source, re.DOTALL)
+        self.assertIsNotNone(match, "Missing static approval evidence table")
+        table = ElementTree.fromstring(match.group())
+        self.assertIn("2017 historical simulation", table.findtext("caption"))
+        headers = table.findall("thead/tr/th")
+        self.assertEqual([header.attrib["scope"] for header in headers], ["col"] * 3)
+        self.assertEqual([header.text for header in headers],
+                         ["Scenario", "Share of accounts", "Share of EAD proxy (USD)"])
+        rows = table.findall("tbody/tr")
+        self.assertEqual(len(rows), 3)
+        routes = ("approved", "review", "declined")
+        for visible, published in zip(rows, replay, strict=True):
+            with self.subTest(scenario=published["scenario"]):
+                self.assertEqual(visible.find("th").attrib["scope"], "row")
+                self.assertEqual(visible.findtext("th"), published["scenario"].title())
+                account_total = sum(Decimal(published[f"{route}_accounts"]) for route in routes)
+                ead_total = sum(Decimal(published[f"{route}_ead"]) for route in routes)
+                self.assertEqual(account_total, 44221)
+                self.assertEqual(ead_total, Decimal(published["route_ead_total"]))
+                self.assertEqual(ead_total, 614180275)
+                cells = visible.findall("td")
+                self.assertEqual(len(cells), 2)
+                for cell, numerator, denominator, unit in (
+                    (cells[0], Decimal(published["approved_accounts"]), account_total, ""),
+                    (cells[1], Decimal(published["approved_ead"]), ead_total, "$"),
+                ):
+                    self.assertEqual(cell.findtext("strong"), f"{numerator / denominator:.2%}")
+                    self.assertEqual([part.text for part in cell.findall("span/span")],
+                                     [f"{unit}{numerator:,.0f} /", f"{unit}{denominator:,.0f}"])
 
     def test_bad_capture_drift_is_rejected(self):
         p3, p4, selection, replay = copy.deepcopy(self.inputs)
