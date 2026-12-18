@@ -2,6 +2,8 @@
 import copy
 from decimal import Decimal
 import unittest
+from html.parser import HTMLParser
+from pathlib import Path
 
 from scripts.audit_d6_policy_replay import audit, read_inputs
 
@@ -21,6 +23,35 @@ class PolicyReplayAudit(unittest.TestCase):
         self.assertEqual(balanced["routes"]["review"]["historical_bad"], 266)
         self.assertEqual(balanced["routes"]["declined"]["historical_bad"], 5082)
         self.assertEqual(balanced["oot_expected_loss_proxy"], "73649604.46")
+
+    def test_reader_block_d_evidence_route_links_to_public_aggregates(self):
+        root = Path(__file__).resolve().parents[1]
+
+        class LinkParser(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.hrefs = set()
+
+            def handle_starttag(self, tag, attrs):
+                if tag == "a":
+                    self.hrefs.add(dict(attrs).get("href"))
+
+        page = root / "evidence" / "index.html"
+        text = page.read_text(encoding="utf-8")
+        links = LinkParser()
+        links.feed(text)
+        for target in (
+            "block-d/D6_DECISION_POLICY/D6_POLICY_SCENARIOS.csv",
+            "block-d/D6_DECISION_POLICY/D6_OOT_POLICY_REPLAY.csv",
+            "public/data/page-03-model-decisioning.json",
+            "public/data/page-04-loss-policy-stress.json",
+        ):
+            self.assertIn("../" + target, links.hrefs)
+            self.assertTrue((root / target).is_file())
+        self.assertIn("https://github.com/susayold/financial-risk-analytics-portfolio/tree/main/block-d", links.hrefs)
+        self.assertNotIn('http-equiv="refresh"', text)
+        self.assertIn("neither proves a default was prevented", text)
+        self.assertIn("loss avoided", text)
 
     def test_bad_capture_drift_is_rejected(self):
         p3, p4, selection, replay = copy.deepcopy(self.inputs)
