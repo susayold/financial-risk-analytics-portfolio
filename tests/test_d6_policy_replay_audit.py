@@ -116,6 +116,58 @@ class PolicyReplayAudit(unittest.TestCase):
                     self.assertEqual([part.text for part in cell.findall("span/span")],
                                      [f"{unit}{numerator:,.0f} /", f"{unit}{denominator:,.0f}"])
 
+    def test_review_and_decline_evidence_completes_both_route_partitions(self):
+        _, _, _, replay = self.inputs
+        evidence = Path(__file__).resolve().parents[1] / "evidence" / "index.html"
+        source = evidence.read_text(encoding="utf-8")
+        disclosure = re.search(r'<details id="d6-other-routes"[^>]*>.*?</details>', source, re.DOTALL)
+        self.assertIsNotNone(disclosure, "Missing review and decline evidence")
+        section = ElementTree.fromstring(disclosure.group())
+        self.assertEqual(section.findtext("summary"), "Show manual review and decline")
+        self.assertNotIn("open", section.attrib)
+        table = section.find("table")
+        self.assertEqual(table.get("id"), "d6-other-route-shares")
+        self.assertIn("2017 historical simulation", table.findtext("caption"))
+        column_headers = table.findall("thead/tr/th")
+        self.assertEqual([(th.attrib["scope"], th.text) for th in column_headers], [
+            ("col", "Scenario and route"), ("col", "Share of accounts"),
+            ("col", "Share of EAD proxy (USD)"),
+        ])
+        supplement = table.findall("tbody/tr")
+        self.assertEqual(len(supplement), 6)
+        approved = re.search(r'<table id="d6-approval-shares"[^>]*>.*?</table>', source, re.DOTALL)
+        original_rows = ElementTree.fromstring(approved.group()).findall("tbody/tr")
+        self.assertEqual(len(original_rows), 3)
+        for i, published in enumerate(replay):
+            with self.subTest(scenario=published["scenario"]):
+                visible = [original_rows[i], *supplement[2*i:2*i+2]]
+                totals = [Decimal(44221), Decimal(614180275)]
+                summed = [Decimal(0), Decimal(0)]
+                for row, route, label in zip(
+                    visible, ("approved", "review", "declined"),
+                    (None, "Manual review", "Decline"), strict=True,
+                ):
+                    th = row.find("th")
+                    self.assertEqual(th.get("scope"), "row")
+                    if label:
+                        self.assertEqual([part.text for part in th.findall("span")],
+                                         [published["scenario"].title(), label])
+                    else:
+                        self.assertEqual(th.text, published["scenario"].title())
+                    cells = row.findall("td")
+                    self.assertEqual(len(cells), 2)
+                    for j, (cell, measure, unit) in enumerate(zip(
+                        cells, ("accounts", "ead"), ("", "$"), strict=True,
+                    )):
+                        numerator = Decimal(published[f"{route}_{measure}"])
+                        amounts = [part.text for part in cell.findall("span/span")]
+                        self.assertEqual(amounts, [f"{unit}{numerator:,.0f} /", f"{unit}{totals[j]:,.0f}"])
+                        # Sum the literals a reviewer reads, not rounded percentages.
+                        summed[j] += Decimal(amounts[0].strip(" /").removeprefix(unit).replace(",", ""))
+                        self.assertEqual(cell.findtext("strong"), f"{numerator / totals[j]:.2%}")
+                self.assertEqual(summed, totals)
+                self.assertEqual(summed[1], Decimal(published["route_ead_total"]))
+
     def test_bad_capture_drift_is_rejected(self):
         p3, p4, selection, replay = copy.deepcopy(self.inputs)
         p4["policies"][1]["oot"]["bad_capture_rate"] = Decimal("0.908")

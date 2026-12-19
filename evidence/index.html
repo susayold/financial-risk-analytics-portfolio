@@ -17,6 +17,11 @@
     .approval-shares th:first-child {width: 27%}
     .approval-shares .fraction {display: block; font-size: .875rem}
     .approval-shares .fraction span {display: inline-block}
+    .other-routes {margin-block: 1rem 1.5rem}
+    .other-routes summary {width: fit-content; padding: .35rem .15rem; color: #084c85; font-weight: 700; cursor: pointer}
+    .other-routes summary:focus-visible {outline: 2px solid #084c85; outline-offset: 3px}
+    .other-routes th[scope="row"] span {display: block}
+    .other-routes th[scope="row"] span + span {font-weight: normal}
     @media (max-width: 30rem) {
       body {padding-inline: .85rem}
       .approval-shares {font-size: .875rem}
@@ -56,6 +61,48 @@
       </tbody>
     </table>
     <p>Both columns describe automatic approval only. Each denominator covers the same cohort across automatic approval, manual review and decline. The EAD column is based on the sum of the origination exposure proxy, not observed regulatory exposure.</p>
+    <details id="d6-other-routes" class="other-routes">
+      <summary>Show manual review and decline</summary>
+      <table id="d6-other-route-shares" class="approval-shares">
+        <caption>Manual review and decline, 2017 historical simulation</caption>
+        <thead>
+          <tr><th scope="col">Scenario and route</th><th scope="col">Share of accounts</th><th scope="col">Share of EAD proxy (USD)</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><span>Growth</span><span>Manual review</span></th>
+            <td><strong>10.64%</strong><span class="fraction"><span>4,707 /</span> <span>44,221</span></span></td>
+            <td><strong>13.11%</strong><span class="fraction"><span>$80,503,600 /</span> <span>$614,180,275</span></span></td>
+          </tr>
+          <tr>
+            <th scope="row"><span>Growth</span><span>Decline</span></th>
+            <td><strong>9.39%</strong><span class="fraction"><span>4,152 /</span> <span>44,221</span></span></td>
+            <td><strong>13.29%</strong><span class="fraction"><span>$81,602,375 /</span> <span>$614,180,275</span></span></td>
+          </tr>
+          <tr>
+            <th scope="row"><span>Balanced</span><span>Manual review</span></th>
+            <td><strong>9.93%</strong><span class="fraction"><span>4,390 /</span> <span>44,221</span></span></td>
+            <td><strong>8.95%</strong><span class="fraction"><span>$54,952,000 /</span> <span>$614,180,275</span></span></td>
+          </tr>
+          <tr>
+            <th scope="row"><span>Balanced</span><span>Decline</span></th>
+            <td><strong>41.05%</strong><span class="fraction"><span>18,154 /</span> <span>44,221</span></span></td>
+            <td><strong>48.26%</strong><span class="fraction"><span>$296,426,775 /</span> <span>$614,180,275</span></span></td>
+          </tr>
+          <tr>
+            <th scope="row"><span>Conservative</span><span>Manual review</span></th>
+            <td><strong>9.51%</strong><span class="fraction"><span>4,206 /</span> <span>44,221</span></span></td>
+            <td><strong>8.30%</strong><span class="fraction"><span>$51,002,750 /</span> <span>$614,180,275</span></span></td>
+          </tr>
+          <tr>
+            <th scope="row"><span>Conservative</span><span>Decline</span></th>
+            <td><strong>79.43%</strong><span class="fraction"><span>35,126 /</span> <span>44,221</span></span></td>
+            <td><strong>81.55%</strong><span class="fraction"><span>$500,872,975 /</span> <span>$614,180,275</span></span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p>With automatic approval above, the three routes add up to 44,221 accounts and $614,180,275 of EAD proxy in every scenario. Percentages are rounded for display. Manual review is not a decline.</p>
+    </details>
     <ul>
       <li><a href="../block-d/D6_DECISION_POLICY/D6_POLICY_SCENARIOS.csv">Frozen Validation-2016 scenario cutoffs (CSV)</a></li>
       <li><a href="../block-d/D6_DECISION_POLICY/D6_OOT_POLICY_REPLAY.csv">2017 historical routing and outcomes (CSV)</a></li>
